@@ -214,57 +214,48 @@ document.getElementById("copy").addEventListener("click", async () => {
   const text = getText();
 
   try {
-    const bridge = window.vkBridge ||
-      (typeof vkBridge !== "undefined" ? vkBridge : null);
+    const bridge = window.vkBridge;
 
     if (bridge && typeof bridge.send === "function") {
       try {
         await bridge.send("VKWebAppCopyText", { text });
-        feedback.textContent = "✅ Комплектация скопирована!";
+        feedback.textContent = "✅ Заявка скопирована!";
         return;
-      } catch (e) {
-        console.log("VK Bridge copy unavailable:", e);
-      }
-    }
-
-    if (navigator.clipboard && window.isSecureContext) {
-      try {
-        await navigator.clipboard.writeText(text);
-        feedback.textContent = "✅ Комплектация скопирована!";
-        return;
-      } catch (e) {
-        console.log("Clipboard API unavailable:", e);
+      } catch (error) {
+        console.log("VK copy error:", error);
       }
     }
 
     const area = document.createElement("textarea");
     area.value = text;
+    area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.left = "0";
     area.style.top = "0";
-    area.style.width = "100%";
-    area.style.height = "150px";
+    area.style.opacity = "1";
     area.style.zIndex = "99999";
 
     document.body.appendChild(area);
     area.focus();
     area.select();
+    area.setSelectionRange(0, area.value.length);
 
     const copied = document.execCommand("copy");
     area.remove();
 
     if (copied) {
-      feedback.textContent = "✅ Комплектация скопирована!";
+      feedback.textContent = "✅ Заявка скопирована!";
     } else {
-      feedback.textContent =
-        "⚠️ Выделите текст вручную и скопируйте его.";
+      feedback.textContent = "⚠️ Не удалось скопировать. Выделите текст вручную.";
     }
-
   } catch (error) {
-    feedback.textContent = "❌ Не удалось скопировать заявку.";
+    feedback.textContent = "❌ Ошибка копирования заявки.";
     console.error("METALFORCE copy error:", error);
   }
 });
+
+
+
 document.getElementById("share").addEventListener("click",async()=>{
   const feedback=document.getElementById("feedback");
   const text=getText();
