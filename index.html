@@ -133,7 +133,9 @@ function renderChoices(id,items,key,withSwatch=false){
   });
 }
 
-function getExtras(){
+function getText(){
+  console.log("METALFORCE STATE:", state);
+  const extras=getExtras();
   return [...document.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
 }
 
