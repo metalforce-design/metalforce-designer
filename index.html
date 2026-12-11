@@ -133,18 +133,13 @@ function renderChoices(id,items,key,withSwatch=false){
   });
 }
 
+function getExtras(){
+  return [...document.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+}
+
 function getText(){
-  const extras = getExtras();
-
-  return `Заявка METALFORCE DESIGNER
-Изделие: ${state.model}
-Каркас: ${state.frame}
-Дерево: ${state.wood}
-Материал обивки: ${state.fabric}
-Цвет подушек: ${state.cushion}
-Дополнительные опции: ${extras.join(", ") || "не выбраны"}
-
-Прошу связаться для уточнения возможности изготовления и стоимости.`;
+  const extras=getExtras();
+  return `Заявка METALFORCE DESIGNER\nИзделие: ${state.model}\nКаркас: ${state.frame}\nДерево: ${state.wood}\nМатериал обивки: ${state.fabric}\nЦвет подушек: ${state.cushion}\nДополнительные опции: ${extras.join(", ")||"не выбраны"}\n\nПрошу связаться для уточнения возможности изготовления и стоимости.`;
 }
 
 function render(){
@@ -214,62 +209,23 @@ document.querySelectorAll('input[type="checkbox"]').forEach(input=>{
   });
 });
 
-document.getElementById("copy").addEventListener("click", async () => {
-  const feedback = document.getElementById("feedback");
-  const text = getText();
-alert(text);
-  try {
-    const bridge = window.vkBridge ||
-      (typeof vkBridge !== "undefined" ? vkBridge : null);
-
-    if (bridge && typeof bridge.send === "function") {
-      try {
-        await bridge.send("VKWebAppCopyText", { text });
-        feedback.textContent = "✅ Комплектация скопирована!";
-        return;
-      } catch (e) {
-        console.log("VK Bridge copy unavailable:", e);
-      }
+document.getElementById("copy").addEventListener("click",async()=>{
+  const feedback=document.getElementById("feedback");
+  const text=getText();
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+    }else if(window.vkBridge && typeof window.vkBridge.send==="function"){
+      await window.vkBridge.send("VKWebAppCopyText",{text});
+    }else{
+      throw new Error("Clipboard API unavailable");
     }
-
-    if (navigator.clipboard && window.isSecureContext) {
-      try {
-        await navigator.clipboard.writeText(text);
-        feedback.textContent = "✅ Комплектация скопирована!";
-        return;
-      } catch (e) {
-        console.log("Clipboard API unavailable:", e);
-      }
-    }
-
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.style.position = "fixed";
-    area.style.left = "0";
-    area.style.top = "0";
-    area.style.width = "100%";
-    area.style.height = "150px";
-    area.style.zIndex = "99999";
-
-    document.body.appendChild(area);
-    area.focus();
-    area.select();
-
-    const copied = document.execCommand("copy");
-    area.remove();
-
-    if (copied) {
-      feedback.textContent = "✅ Комплектация скопирована!";
-    } else {
-      feedback.textContent =
-        "⚠️ Выделите текст вручную и скопируйте его.";
-    }
-
-  } catch (error) {
-    feedback.textContent = "❌ Не удалось скопировать заявку.";
-    console.error("METALFORCE copy error:", error);
+    feedback.textContent="Комплектация скопирована. Теперь вставьте её в сообщение сообщества METALFORCE.";
+  }catch(error){
+    feedback.textContent="Автоматическое копирование недоступно в этом окне. Выделите текст комплектации вручную или откройте конструктор в браузере.";
   }
 });
+
 document.getElementById("share").addEventListener("click",async()=>{
   const feedback=document.getElementById("feedback");
   const text=getText();
