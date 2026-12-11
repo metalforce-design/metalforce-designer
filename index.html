@@ -134,14 +134,17 @@ function renderChoices(id,items,key,withSwatch=false){
 }
 
 function getText(){
-  console.log("METALFORCE STATE:", state);
-  const extras=getExtras();
-  return [...document.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
-}
+  const extras = getExtras();
 
-function getText(){
-  const extras=getExtras();
-  return `Заявка METALFORCE DESIGNER\nИзделие: ${state.model}\nКаркас: ${state.frame}\nДерево: ${state.wood}\nМатериал обивки: ${state.fabric}\nЦвет подушек: ${state.cushion}\nДополнительные опции: ${extras.join(", ")||"не выбраны"}\n\nПрошу связаться для уточнения возможности изготовления и стоимости.`;
+  return `Заявка METALFORCE DESIGNER
+Изделие: ${state.model}
+Каркас: ${state.frame}
+Дерево: ${state.wood}
+Материал обивки: ${state.fabric}
+Цвет подушек: ${state.cushion}
+Дополнительные опции: ${extras.join(", ") || "не выбраны"}
+
+Прошу связаться для уточнения возможности изготовления и стоимости.`;
 }
 
 function render(){
