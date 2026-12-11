@@ -220,62 +220,10 @@ document.getElementById("copy").addEventListener("click",async()=>{
     }else{
       throw new Error("Clipboard API unavailable");
     }
-
-
-}else{
-      throw new Error("Clipboard API unavailable");
-    }
     feedback.textContent="Комплектация скопирована. Теперь вставьте её в сообщение сообщества METALFORCE.";
   }catch(error){
     feedback.textContent="Автоматическое копирование недоступно в этом окне. Выделите текст комплектации вручную или откройте конструктор в браузере.";
   }
-});
-
-
-document.getElementById("copy").addEventListener("click", async () => {
-
-  const feedback = document.getElementById("feedback");
-
-  const text = getText();
-
-  try {
-
-    if (navigator.clipboard && window.isSecureContext) {
-
-      try {
-
-        await navigator.clipboard.writeText(text);
-
-        feedback.textContent = "Комплектация скопирована! Теперь вставьте её в сообщение METALFORCE.";
-
-        return;
-
-      } catch (error) {
-
-        console.info("Пробуем копирование через VK Bridge");
-
-      }
-
-    }
-
-    if (window.vkBridge && typeof window.vkBridge.send === "function") {
-
-      await window.vkBridge.send("VKWebAppCopyText", { text });
-
-      feedback.textContent = "Комплектация скопирована! Теперь вставьте её в сообщение METALFORCE.";
-
-      return;
-
-    }
-
-    throw new Error("Способы копирования недоступны");
-
-  } catch (error) {
-
-    feedback.textContent = "Не удалось скопировать автоматически. Попробуйте открыть конструктор в браузере.";
-
-  }
-
 });
 
 document.getElementById("share").addEventListener("click",async()=>{
