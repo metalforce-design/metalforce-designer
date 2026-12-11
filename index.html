@@ -212,20 +212,24 @@ document.querySelectorAll('input[type="checkbox"]').forEach(input=>{
 document.getElementById("copy").addEventListener("click",async()=>{
   const feedback=document.getElementById("feedback");
   const text=getText();
-  try{
-    if(navigator.clipboard && window.isSecureContext){
+
+  try {
+    const bridge = window.vkBridge || (typeof vkBridge !== "undefined" ? vkBridge : null);
+
+    if (bridge && typeof bridge.send === "function") {
+      await bridge.send("VKWebAppCopyText", { text });
+      feedback.textContent = "Комплектация скопирована. Теперь вставьте её в сообщение сообщества METALFORCE.";
+    } else if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(text);
-    }else if(window.vkBridge && typeof window.vkBridge.send==="function"){
-      await window.vkBridge.send("VKWebAppCopyText",{text});
-    }else{
-      throw new Error("Clipboard API unavailable");
+      feedback.textContent = "Комплектация скопирована.";
+    } else {
+      throw new Error("Clipboard unavailable");
     }
-    feedback.textContent="Комплектация скопирована. Теперь вставьте её в сообщение сообщества METALFORCE.";
-  }catch(error){
-    feedback.textContent="Автоматическое копирование недоступно в этом окне. Выделите текст комплектации вручную или откройте конструктор в браузере.";
+  } catch(error) {
+    feedback.textContent = "Автоматическое копирование недоступно. Выделите текст комплектации вручную.";
+    console.error("METALFORCE copy error:", error);
   }
 });
-
 document.getElementById("share").addEventListener("click",async()=>{
   const feedback=document.getElementById("feedback");
   const text=getText();
