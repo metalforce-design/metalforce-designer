@@ -306,23 +306,7 @@ document.getElementById("copy").addEventListener("click", async () => {
 
 
 document.getElementById("share").addEventListener("click",async()=>{
-  const feedback=document.getElementById("feedback");
-  const text=getText();
-  try{
-    if(navigator.share){
-      await navigator.share({title:"Моя комплектация METALFORCE",text,url:window.location.href});
-    }else if(window.vkBridge && typeof window.vkBridge.send==="function"){
-      await window.vkBridge.send("VKWebAppShare",{link:window.location.href});
-      feedback.textContent="Ссылка на конструктор готова к публикации. Текст комплектации можно скопировать отдельной кнопкой.";
-    }else{
-      feedback.textContent="Функция «Поделиться» недоступна в этом браузере. Используйте кнопку копирования.";
-    }
-  }catch(error){
-    if(error && error.name!=="AbortError"){
-      feedback.textContent="Не удалось открыть меню отправки. Используйте кнопку копирования заявки.";
-    }
-  }
-});
+ 
 
 render();
 </script>
