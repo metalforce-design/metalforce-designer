@@ -34,7 +34,7 @@ input[type=checkbox]{accent-color:var(--bronze);width:18px;height:18px}
 .summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:14px}
 .summary div{background:var(--panel2);padding:10px;border-radius:10px;overflow-wrap:anywhere}
 .summary small{display:block;color:var(--muted);font-size:11px}
-button.primary{width:100%;border:0;border-radius:12px;padding:15px;background:var(--bronze);color:#171717;font-size:16px;font-weight:800;margin-top:12px;cursor:pointer}
+button.primary,a.primary{display:block;width:100%;border:0;border-radius:12px;padding:15px;background:var(--bronze);color:#171717;font-size:16px;font-weight:800;margin-top:12px;cursor:pointer;text-align:center;text-decoration:none}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
 .footer{text-align:center;color:#818991;font-size:11px;padding:18px}
 @media(min-width:650px){
@@ -104,7 +104,7 @@ button.primary{width:100%;border:0;border-radius:12px;padding:15px;background:va
   <section class="panel">
     <h2>Ваша комплектация</h2>
     <div class="summary" id="summary"></div>
-    <button class="primary" id="copy" type="button">Открыть сообщения METALFORCE</button>
+    <a class="primary" id="copy" href="https://vk.ru/im?sel=-243929768" target="_blank" rel="noopener">Открыть сообщения METALFORCE</a>
     <p class="note" id="feedback" aria-live="polite">Нажмите кнопку: заявка будет скопирована, затем откроются сообщения сообщества METALFORCE. В чате останется вставить и отправить текст.</p>
   </section>
 
@@ -358,42 +358,36 @@ function showManualCopy(text){
   }
 }
 
-async function copyApplication(){
+function copyApplication(){
   const feedback = document.getElementById("feedback");
   const text = getText();
-  let copied = false;
+  feedback.textContent = "Открываем сообщения METALFORCE. Заявка подготовлена — вставьте её в чат и нажмите «Отправить».";
 
-  // Сначала пробуем скопировать заявку средствами VK.
+  // Ссылка открывается обычным переходом по ссылке (в том числе на iPhone).
+  // Копирование запускается отдельно и не блокирует переход в сообщения.
+  let copyPromise = null;
   try{
     if(window.vkBridge && typeof window.vkBridge.send === "function"){
-      await window.vkBridge.send("VKWebAppCopyText", {text});
-      copied = true;
+      copyPromise = window.vkBridge.send("VKWebAppCopyText", {text});
+    }else if(navigator.clipboard && window.isSecureContext){
+      copyPromise = navigator.clipboard.writeText(text);
     }
   }catch(error){
-    console.info("VK Bridge copy:", error);
+    console.info("Copy request:", error);
   }
 
-  // Если приложение открыто не внутри VK, используем буфер обмена браузера.
-  if(!copied){
-    try{
-      if(navigator.clipboard && window.isSecureContext){
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      }
-    }catch(error){
-      console.info("Clipboard API:", error);
-    }
+  if(copyPromise){
+    Promise.resolve(copyPromise).then(() => {
+      feedback.textContent = "Заявка скопирована. В открывшемся чате вставьте её и нажмите «Отправить».";
+    }).catch(error => {
+      console.info("Automatic copy unavailable:", error);
+      showManualCopy(text);
+      feedback.textContent = "Автокопирование недоступно. Скопируйте текст из окна и вставьте его в чат METALFORCE.";
+    });
+  }else{
+    showManualCopy(text);
+    feedback.textContent = "Скопируйте текст из открывшегося окна и вставьте его в чат METALFORCE.";
   }
-
-  if(copied){
-    feedback.textContent = "Заявка скопирована. Открываю сообщения METALFORCE — вставьте текст в чат и нажмите «Отправить».";
-    window.location.href = "https://vk.ru/im?sel=-243929768";
-    return;
-  }
-
-  // Если автоматическое копирование недоступно, показываем текст для ручного копирования.
-  showManualCopy(text);
-  feedback.textContent = "Скопируйте текст в открывшемся окне, затем нажмите «Открыть сообщения METALFORCE».";
 }
 
 document.querySelectorAll('input[type="checkbox"]').forEach(input => {
