@@ -46,6 +46,7 @@ button.primary,a.primary{display:block;width:100%;border:0;border-radius:12px;pa
   .summary{grid-template-columns:1fr}
 }
 </style>
+  <script src="https://unpkg.com/@vkontakte/vk-bridge@2.5.1/dist/browser.min.js"></script>
 </head>
 <body>
 <header>
@@ -112,6 +113,19 @@ button.primary,a.primary{display:block;width:100%;border:0;border-radius:12px;pa
 </main>
 
 <script>
+// Инициализация VK Bridge при запуске мини-приложения.
+(function initVKBridge(){
+  const bridge = window.vkBridge;
+  if (bridge && typeof bridge.send === "function") {
+    bridge.send("VKWebAppInit").then(() => {
+      console.info("METALFORCE: VK Bridge initialized");
+    }).catch(error => {
+      console.warn("METALFORCE: VK Bridge initialization failed", error);
+    });
+  } else {
+    console.warn("METALFORCE: VK Bridge library is not available");
+  }
+})();
 "use strict";
 
 const state = {
@@ -350,14 +364,18 @@ function showRequest(text){
   openChat.addEventListener("click", async () => {
     const bridge = window.vkBridge;
     if(bridge && typeof bridge.send === "function"){
+      openChat.disabled = true;
+      openChat.textContent = "Возвращаемся в VK…";
       try{
         await bridge.send("VKWebAppClose", {status:"success"});
       }catch(error){
         console.warn("VK Mini App close was not completed:", error);
-        note.textContent = "Не удалось закрыть конструктор автоматически. Закройте его кнопкой назад в VK — заявка уже скопирована.";
+        openChat.disabled = false;
+        openChat.textContent = "Повторить возврат в сообщения";
+        note.textContent = "VK не подтвердил закрытие. Заявка сохранена в окне — попробуйте закрыть конструктор кнопкой назад в VK.";
       }
     }else{
-      note.textContent = "Кнопка закрытия доступна при открытии конструктора внутри VK. Сейчас закройте окно конструктора кнопкой назад — заявка уже скопирована.";
+      note.textContent = "Связь с VK не загрузилась. Закройте конструктор кнопкой назад в VK — заявка уже скопирована.";
     }
   });
 
