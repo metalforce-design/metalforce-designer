@@ -106,6 +106,19 @@ function button(label,selected,fn,swatch){
   b.className="choice";
   b.type="button";
   b.setAttribute("aria-pressed",String(selected));
+
+  if(label==="Скамейка"){
+    const img=document.createElement("img");
+    img.src="images/bench.jpg";
+    img.alt="Скамейка METALFORCE";
+    img.style.width="100%";
+    img.style.height="150px";
+    img.style.objectFit="cover";
+    img.style.borderRadius="10px";
+    img.style.marginBottom="8px";
+    b.append(img);
+  }
+
   if(swatch){
     const s=document.createElement("span");
     s.className="swatch";
@@ -113,6 +126,7 @@ function button(label,selected,fn,swatch){
     s.setAttribute("aria-hidden","true");
     b.append(s);
   }
+
   const t=document.createElement("span");
   t.textContent=label;
   b.append(t);
@@ -123,9 +137,11 @@ function button(label,selected,fn,swatch){
 function renderChoices(id,items,key,withSwatch=false){
   const root=document.getElementById(id);
   root.replaceChildren();
+
   items.forEach(item=>{
     const label=Array.isArray(item)?item[0]:item;
     const color=Array.isArray(item)?item[1]:null;
+
     root.append(button(label,state[key]===label,()=>{
       state[key]=label;
       render();
