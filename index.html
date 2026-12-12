@@ -46,7 +46,6 @@ button.primary,a.primary{display:block;width:100%;border:0;border-radius:12px;pa
   .summary{grid-template-columns:1fr}
 }
 </style>
-<script src="https://unpkg.com/@vkontakte/vk-bridge@2.14.2/dist/browser.min.js"></script>
 </head>
 <body>
 <header>
@@ -104,8 +103,8 @@ button.primary,a.primary{display:block;width:100%;border:0;border-radius:12px;pa
   <section class="panel">
     <h2>Ваша комплектация</h2>
     <div class="summary" id="summary"></div>
-    <a class="primary" id="copy" href="https://vk.ru/im?sel=-243929768" target="_blank" rel="noopener">Открыть сообщения METALFORCE</a>
-    <p class="note" id="feedback" aria-live="polite">Нажмите кнопку: заявка будет скопирована, затем откроются сообщения сообщества METALFORCE. В чате останется вставить и отправить текст.</p>
+    <button class="primary" id="copy" type="button">Подготовить заявку</button>
+    <p class="note" id="feedback" aria-live="polite">Нажмите кнопку — появится готовый текст заявки. Его можно скопировать вручную и отправить в сообщения сообщества.</p>
   </section>
 
   <p class="note">Важно: цвета, ткани и породы дерева здесь демонстрационные. Перед продажей необходимо подтвердить реальные образцы и пригодность материалов для улицы у поставщиков.</p>
@@ -114,18 +113,6 @@ button.primary,a.primary{display:block;width:100%;border:0;border-radius:12px;pa
 
 <script>
 "use strict";
-
-// Инициализация VK Bridge. В обычном браузере приложение продолжает работать.
-(async function initVKBridge(){
-  if(window.vkBridge && typeof window.vkBridge.send === "function"){
-    try{
-      await window.vkBridge.send("VKWebAppInit");
-      console.info("METALFORCE: VK Bridge initialized");
-    }catch(error){
-      console.warn("METALFORCE: VK Bridge init was not completed", error);
-    }
-  }
-})();
 
 const state = {
   model:"Скамейка",
@@ -308,91 +295,79 @@ function render(){
   draw();
 }
 
-function showManualCopy(text){
+function showRequest(text){
   const oldOverlay = document.getElementById("copyFallback");
   if(oldOverlay) oldOverlay.remove();
 
   const overlay = document.createElement("div");
   overlay.id = "copyFallback";
-  overlay.style.cssText = "position:fixed;inset:0;background:#000c;z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;";
+  overlay.style.cssText = "position:fixed;inset:0;background:#000d;z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;";
 
   const panel = document.createElement("div");
-  panel.style.cssText = "width:100%;max-width:500px;background:#20252b;color:white;padding:18px;border:1px solid #59616a;border-radius:16px;";
+  panel.style.cssText = "width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:#20252b;color:white;padding:18px;border:1px solid #59616a;border-radius:16px;";
 
-  const title = document.createElement("h3");
+  const title = document.createElement("h2");
   title.textContent = "Ваша заявка METALFORCE";
 
   const note = document.createElement("p");
-  note.textContent = "Нажмите на поле с текстом, выделите заявку и выберите «Скопировать». Затем вставьте её в нужный чат.";
+  note.textContent = "Нажмите «Скопировать заявку». Если копирование не сработает, нажмите на текст, выделите его и выберите «Скопировать». Затем откройте сообщения сообщества и вставьте заявку.";
+  note.style.cssText = "font-size:14px;line-height:1.45;color:#d4d8dc;";
 
   const area = document.createElement("textarea");
   area.value = text;
   area.readOnly = true;
-  area.setAttribute("aria-label", "Текст заявки для ручного копирования");
-  area.style.cssText = "width:100%;height:230px;padding:12px;border-radius:10px;font:15px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-sizing:border-box;background:#f4f1eb;color:#171717;";
+  area.setAttribute("aria-label", "Текст заявки для копирования");
+  area.style.cssText = "display:block;width:100%;height:230px;padding:12px;border-radius:10px;font:15px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;box-sizing:border-box;background:#f4f1eb;color:#171717;";
 
-  const openChat = document.createElement("button");
-  openChat.type = "button";
-  openChat.textContent = "Открыть сообщения METALFORCE";
-  openChat.style.cssText = "width:100%;padding:13px;margin-top:12px;border:0;border-radius:10px;background:#b68a5a;color:#171717;font-size:16px;font-weight:800;cursor:pointer;";
-  openChat.addEventListener("click", () => {
-    window.location.href = "https://vk.ru/im?sel=-243929768";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Скопировать заявку";
+  copy.style.cssText = "width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;background:#b68a5a;color:#171717;font-size:16px;font-weight:800;cursor:pointer;";
+  copy.addEventListener("click", async () => {
+    let copied = false;
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    }catch(error){ console.info("Clipboard API unavailable", error); }
+    if(!copied){
+      area.focus();
+      area.select();
+      try{ area.setSelectionRange(0, area.value.length); }catch(error){}
+      try{ copied = document.execCommand("copy"); }catch(error){}
+    }
+    copy.textContent = copied ? "Заявка скопирована — откройте сообщения" : "Текст выделен — нажмите «Скопировать»";
+    note.textContent = copied
+      ? "Готово! Теперь откройте сообщения METALFORCE и вставьте заявку."
+      : "Автоматическое копирование недоступно на этом устройстве. Удерживайте выделенный текст и выберите «Скопировать».";
   });
+
+  const openChat = document.createElement("a");
+  openChat.href = "https://vk.ru/im?sel=-243929768";
+  openChat.target = "_blank";
+  openChat.rel = "noopener";
+  openChat.textContent = "Открыть сообщения METALFORCE";
+  openChat.style.cssText = "display:block;text-align:center;text-decoration:none;width:100%;padding:14px;margin-top:9px;border:1px solid #b68a5a;border-radius:10px;color:#f4f1eb;font-size:16px;font-weight:700;";
 
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "Закрыть";
-  close.style.cssText = "width:100%;padding:13px;margin-top:8px;border:0;border-radius:10px;font-size:16px;cursor:pointer;";
+  close.style.cssText = "width:100%;padding:12px;margin-top:9px;border:0;border-radius:10px;background:#3a424b;color:white;font-size:15px;cursor:pointer;";
   close.addEventListener("click", () => overlay.remove());
 
-  panel.append(title, note, area, openChat, close);
+  panel.append(title, note, area, copy, openChat, close);
   overlay.append(panel);
   document.body.append(overlay);
-
   area.focus();
   area.select();
-  try{
-    area.setSelectionRange(0, area.value.length);
-  }catch(error){
-    console.info("Selection fallback:", error);
-  }
 }
 
 function copyApplication(){
-  const feedback = document.getElementById("feedback");
   const text = getText();
-  feedback.textContent = "Открываем сообщения METALFORCE. Заявка подготовлена — вставьте её в чат и нажмите «Отправить».";
-
-  // Ссылка открывается обычным переходом по ссылке (в том числе на iPhone).
-  // Копирование запускается отдельно и не блокирует переход в сообщения.
-  let copyPromise = null;
-  try{
-    if(window.vkBridge && typeof window.vkBridge.send === "function"){
-      copyPromise = window.vkBridge.send("VKWebAppCopyText", {text});
-    }else if(navigator.clipboard && window.isSecureContext){
-      copyPromise = navigator.clipboard.writeText(text);
-    }
-  }catch(error){
-    console.info("Copy request:", error);
-  }
-
-  if(copyPromise){
-    Promise.resolve(copyPromise).then(() => {
-      feedback.textContent = "Заявка скопирована. В открывшемся чате вставьте её и нажмите «Отправить».";
-    }).catch(error => {
-      console.info("Automatic copy unavailable:", error);
-      showManualCopy(text);
-      feedback.textContent = "Автокопирование недоступно. Скопируйте текст из окна и вставьте его в чат METALFORCE.";
-    });
-  }else{
-    showManualCopy(text);
-    feedback.textContent = "Скопируйте текст из открывшегося окна и вставьте его в чат METALFORCE.";
-  }
+  showRequest(text);
+  document.getElementById("feedback").textContent = "Заявка подготовлена. Проверьте текст в открывшемся окне.";
 }
-
-document.querySelectorAll('input[type="checkbox"]').forEach(input => {
-  input.addEventListener("change", render);
-});
 
 document.getElementById("copy").addEventListener("click", copyApplication);
 
