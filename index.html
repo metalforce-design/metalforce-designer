@@ -1,1021 +1,394 @@
 <!doctype html>
-
 <html lang="ru">
-
 <head>
-
 <meta charset="utf-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
 <meta name="theme-color" content="#20252b">
-
 <title>METALFORCE DESIGNER</title>
-
 <style>
-
 :root{
-
---bg:#111417;
-
---panel:#20252b;
-
---panel2:#292f36;
-
---text:#f4f1eb;
-
---muted:#aeb4bb;
-
---bronze:#b68a5a;
-
---line:#3a424b
-
+  --bg:#111417;--panel:#20252b;--panel2:#292f36;--text:#f4f1eb;
+  --muted:#aeb4bb;--bronze:#b68a5a;--line:#3a424b;
 }
-
 *{box-sizing:border-box}
-
-body{
-
-margin:0;
-
-background:var(--bg);
-
-color:var(--text);
-
-font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
-
-}
-
-header{
-
-padding:24px 18px 18px;
-
-background:linear-gradient(135deg,#252c33,#111417);
-
-border-bottom:1px solid var(--line)
-
-}
-
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:24px 18px 18px;background:linear-gradient(135deg,#252c33,#111417);border-bottom:1px solid var(--line)}
 .brand{font-weight:900;letter-spacing:3px;font-size:25px}
-
 .tag{color:#d1b18d;font-size:11px;letter-spacing:2px;margin-top:3px}
-
-main{max-width:760px;margin:auto;padding:16px 14px 40px}
-
+main{max-width:900px;margin:auto;padding:16px 14px 40px}
 .intro{margin:5px 0 17px;color:var(--muted);font-size:14px}
-
 h1{font-size:22px;margin:0 0 5px}
-
 h2{font-size:17px;margin:0 0 12px}
-
-.panel{
-
-background:var(--panel);
-
-border:1px solid var(--line);
-
-border-radius:17px;
-
-padding:15px;
-
-margin:13px 0
-
-}
-
-.preview{
-
-background:radial-gradient(ellipse at 50% 60%,#3b434b,#171b20 68%);
-
-border-radius:13px;
-
-min-height:235px;
-
-display:grid;
-
-place-items:center;
-
-overflow:hidden;
-
-padding:12px
-
-}
-
-.preview svg{
-
-width:100%;
-
-max-width:430px;
-
-height:auto;
-
-filter:drop-shadow(0 15px 13px #0008)
-
-}
-
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:13px 0}
+.preview{background:radial-gradient(ellipse at 50% 60%,#3b434b,#171b20 68%);border-radius:13px;min-height:235px;display:grid;place-items:center;overflow:hidden;padding:12px}
+.preview svg{width:100%;max-width:520px;height:auto;filter:drop-shadow(0 15px 13px #0008)}
 .caption{font-size:12px;color:var(--muted);margin-top:9px}
-
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-
-.choice{
-
-position:relative;
-
-display:flex;
-
-flex-direction:column;
-
-align-items:stretch;
-
-gap:9px;
-
-text-align:left;
-
-background:var(--panel2);
-
-border:1px solid var(--line);
-
-color:var(--text);
-
-padding:11px;
-
-border-radius:12px;
-
-min-height:48px;
-
-font:inherit;
-
-cursor:pointer
-
-}
-
-.choice img{
-
-display:block;
-
-width:100%;
-
-height:150px;
-
-object-fit:cover;
-
-border-radius:10px
-
-}
-
-.choice[aria-pressed=true]{
-
-border:2px solid var(--bronze);
-
-padding:10px;
-
-background:#34312d
-
-}
-
-.swatch{
-
-width:25px;
-
-height:25px;
-
-border-radius:8px;
-
-border:1px solid #ffffff44;
-
-flex:none
-
-}
-
-label.opt{
-
-display:flex;
-
-gap:10px;
-
-align-items:center;
-
-padding:9px 0;
-
-color:#e8e5df
-
-}
-
+.choice{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:9px;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px;border-radius:12px;min-height:48px;font:inherit;cursor:pointer}
+.choice img{display:block;width:100%;height:150px;object-fit:cover;border-radius:10px;background:#171b20}
+.choice[aria-pressed=true]{border:2px solid var(--bronze);padding:10px;background:#34312d}
+.choice:focus-visible,button:focus-visible{outline:2px solid #d1b18d;outline-offset:3px}
+.swatch{width:25px;height:25px;border-radius:8px;border:1px solid #ffffff44;flex:none}
+label.opt{display:flex;gap:10px;align-items:center;padding:9px 0;color:#e8e5df}
 input[type=checkbox]{accent-color:var(--bronze);width:18px;height:18px}
-
-.summary{
-
-display:grid;
-
-grid-template-columns:1fr 1fr;
-
-gap:9px;
-
-font-size:14px
-
-}
-
-.summary div{
-
-background:var(--panel2);
-
-padding:10px;
-
-border-radius:10px;
-
-overflow-wrap:anywhere
-
-}
-
-.summary small{
-
-display:block;
-
-color:var(--muted);
-
-font-size:11px
-
-}
-
-button.primary{
-
-width:100%;
-
-border:0;
-
-border-radius:12px;
-
-padding:15px;
-
-background:var(--bronze);
-
-color:#171717;
-
-font-size:16px;
-
-font-weight:800;
-
-margin-top:12px;
-
-cursor:pointer
-
-}
-
-button.secondary{
-
-width:100%;
-
-border:1px solid var(--line);
-
-border-radius:12px;
-
-padding:13px;
-
-background:transparent;
-
-color:var(--text);
-
-font-size:15px;
-
-margin-top:9px;
-
-cursor:pointer
-
-}
-
-button:focus-visible{
-
-outline:2px solid #d1b18d;
-
-outline-offset:3px
-
-}
-
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:14px}
+.summary div{background:var(--panel2);padding:10px;border-radius:10px;overflow-wrap:anywhere}
+.summary small{display:block;color:var(--muted);font-size:11px}
+button.primary{width:100%;border:0;border-radius:12px;padding:15px;background:var(--bronze);color:#171717;font-size:16px;font-weight:800;margin-top:12px;cursor:pointer}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
-
 .footer{text-align:center;color:#818991;font-size:11px;padding:18px}
-
-min-width:650px{
-
-.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-
-.preview{min-height:300px}
-
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .preview{min-height:300px}
 }
-
+@media(max-width:420px){
+  .choice img{height:125px}
+  .summary{grid-template-columns:1fr}
+}
 </style>
-
 <script src="https://unpkg.com/@vkontakte/vk-bridge@2.14.2/dist/browser.min.js"></script>
-
 </head>
-
 <body>
-
 <header>
-
-<div class="brand">METALFORCE</div>
-
-<div class="tag">СИЛА МЕТАЛЛА. КОМФОРТ ОТДЫХА.</div>
-
+  <div class="brand">METALFORCE</div>
+  <div class="tag">СИЛА МЕТАЛЛА. КОМФОРТ ОТДЫХА.</div>
 </header>
 
 <main>
-
-<h1>Конструктор мебели</h1>
-
-<p class="intro">
-
-Соберите свой вариант уличной мебели: выберите модель, материалы и детали комплектации.
-
-</p>
-
-<section class="panel">
-
-<h2>Предварительный просмотр</h2>
-
-<div class="preview">
-
-<svg viewBox="0 0 520 300" role="img" aria-label="Предварительный вид мебели">
-
-<defs>
-
-<linearGradient id="woodgrain" x2="0" y2="1">
-
-<stop stop-color="#d0a878"/>
-
-<stop offset="1" stop-color="#8d623b"/>
-
-</linearGradient>
-
-</defs>
-
-<g id="furniture"></g>
-
-</svg>
-
-</div>
-
-<div class="caption">
-
-Схематичная визуализация для подбора комплектации. Не является техническим
-
-
-
-м или фотографией готового изделия.
-
-</div>
-
-</section>
-
-<section class="panel">
-
-<h2>1. Выберите изделие</h2>
-
-<div class="grid" id="models"></div>
-
-</section>
-
-<section class="panel">
-
-<h2>2. Цвет металлического каркаса</h2>
-
-<div class="grid" id="frames"></div>
-
-</section>
-
-<section class="panel">
-
-<h2>3. Материал и оттенок дерева</h2>
-
-<div class="grid" id="woods"></div>
-
-</section>
-
-<section class="panel">
-
-<h2>4. Материал обивки</h2>
-
-<div class="grid" id="fabrics"></div>
-
-</section>
-
-<section class="panel">
-
-<h2>5. Цвет мягких подушек</h2>
-
-<div class="grid" id="cushions"></div>
-
-</section>
-
-<section class="panel">
-
-<h2>6. Дополнительные опции</h2>
-
-<label class="opt"><input type="checkbox" checked value="Съёмные подушки">Съёмные подушки</label>
-
-<label class="opt"><input type="checkbox" checked value="Съёмные чехлы">Съёмные чехлы</label>
-
-<label class="opt"><input type="checkbox" value="Запасной комплект чехлов">Запасной комплект чехлов</label>
-
-<label class="opt"><input type="checkbox" value="Подлокотники">Подлокотники</label>
-
-</section>
-
-<section class="panel">
-
-<h2>Ваша комплектация</h2>
-
-<div class="summary" id="summary"></div>
-
-<button class="primary" id="copy" type="button">
-
-Скопировать заявку
-
-</button>
-
-<button class="secondary" id="share" type="button">
-
-Поделиться заявкой
-
-</button>
-
-<p class="note" id="feedback" aria-live="polite">
-
-После копирования можно вставить заявку в сообщение сообщества METALFORCE.
-
-</p>
-
-</section>
-
-<p class="note">
-
-Важно: цвета, ткани и породы дерева здесь демонстрационные. Перед продажей необходимо подтвердить реальные образцы и пригодность материалов для улицы у поставщиков.
-
-</p>
-
-<div class="footer">METALFORCE DESIGNER · DEMO VERSION</div>
-
+  <h1>Конструктор мебели</h1>
+  <p class="intro">Соберите свой вариант уличной мебели: выберите модель, материалы и детали комплектации.</p>
+
+  <section class="panel">
+    <h2>Предварительный просмотр</h2>
+    <div class="preview">
+      <svg viewBox="0 0 520 300" role="img" aria-label="Схематичный предварительный вид мебели">
+        <defs>
+          <linearGradient id="woodgrain" x2="0" y2="1">
+            <stop stop-color="#d0a878"/>
+            <stop offset="1" stop-color="#8d623b"/>
+          </linearGradient>
+        </defs>
+        <g id="furniture"></g>
+      </svg>
+    </div>
+    <div class="caption">Схематичная визуализация для подбора комплектации. Не является техническим чертежом или фотографией готового изделия.</div>
+  </section>
+
+  <section class="panel">
+    <h2>1. Выберите изделие</h2>
+    <div class="grid" id="models"></div>
+  </section>
+  <section class="panel">
+    <h2>2. Цвет металлического каркаса</h2>
+    <div class="grid" id="frames"></div>
+  </section>
+  <section class="panel">
+    <h2>3. Материал и оттенок дерева</h2>
+    <div class="grid" id="woods"></div>
+  </section>
+  <section class="panel">
+    <h2>4. Материал обивки</h2>
+    <div class="grid" id="fabrics"></div>
+  </section>
+  <section class="panel">
+    <h2>5. Цвет мягких подушек</h2>
+    <div class="grid" id="cushions"></div>
+  </section>
+  <section class="panel">
+    <h2>6. Дополнительные опции</h2>
+    <label class="opt"><input type="checkbox" checked value="Съёмные подушки">Съёмные подушки</label>
+    <label class="opt"><input type="checkbox" checked value="Съёмные чехлы">Съёмные чехлы</label>
+    <label class="opt"><input type="checkbox" value="Запасной комплект чехлов">Запасной комплект чехлов</label>
+    <label class="opt"><input type="checkbox" value="Подлокотники">Подлокотники</label>
+  </section>
+  <section class="panel">
+    <h2>Ваша комплектация</h2>
+    <div class="summary" id="summary"></div>
+    <button class="primary" id="copy" type="button">Скопировать заявку</button>
+    <p class="note" id="feedback" aria-live="polite">После копирования можно вставить заявку в сообщение сообщества METALFORCE. Отправка пока не подключена к серверу.</p>
+  </section>
+
+  <p class="note">Важно: цвета, ткани и породы дерева здесь демонстрационные. Перед продажей необходимо подтвердить реальные образцы и пригодность материалов для улицы у поставщиков.</p>
+  <div class="footer">METALFORCE DESIGNER · DEMO VERSION</div>
 </main>
 
 <script>
-
 "use strict";
 
-// Инициализация VK Bridge
-
+// Инициализация VK Bridge. В обычном браузере приложение продолжает работать.
 (async function initVKBridge(){
-
-  if(window.vkBridge && typeof window.vkBridge.send==="function"){
-
+  if(window.vkBridge && typeof window.vkBridge.send === "function"){
     try{
-
       await window.vkBridge.send("VKWebAppInit");
-
       console.info("METALFORCE: VK Bridge initialized");
-
     }catch(error){
-
-      console.warn("VK Bridge:",error);
-
+      console.warn("METALFORCE: VK Bridge init was not completed", error);
     }
-
   }
-
 })();
 
-const state={
-
+const state = {
   model:"Скамейка",
-
   frame:"Графит",
-
   wood:"Натуральный дуб",
-
   fabric:"Олефин",
-
   cushion:"Бежевый"
-
 };
 
-const data={
-
+const data = {
   models:["Скамейка","Кресло","Диван","Стол"],
-
   frames:[
-
     ["Чёрный","#17191b"],
-
     ["Графит","#343a40"],
-
     ["Серый","#9da3a8"],
-
     ["Бронза","#9a704d"]
-
   ],
-
   woods:[
-
     ["Натуральный дуб","#b88b5a"],
-
     ["Тёмный орех","#68452f"],
-
     ["Термодерево","#9a6c4a"]
-
   ],
-
   fabrics:[
-
     "Олефин",
-
     "Акриловая уличная ткань",
-
     "Износостойкая мебельная ткань"
-
   ],
-
   cushions:[
-
     ["Бежевый","#d7c6a9"],
-
     ["Серый","#9da3a8"],
-
     ["Графит","#44494e"],
-
     ["Оливковый","#68714c"]
-
   ]
-
 };
-
-function button(label,selected,fn,swatch){
-
-  const b=document.createElement("button");
-
-  b.className="choice";
-
-  b.type="button";
-
-  b.setAttribute("aria-pressed",String(selected));
-
-  if(label==="Скамейка"){
-
-    const img=document.createElement("img");
-
-    img.src="https://metalforce-design.github.io/metalforce-designer/bench.jpg";
-
-    img.alt="Скамейка METALFORCE";
-
-    img.loading="lazy";
-
-    b.append(img);
-
-  }
-
-  if(swatch){
-
-    const s=document.createElement("span");
-
-    s.className="swatch";
-
-    s.style.background=swatch;
-
-    s.setAttribute("aria-hidden","true");
-
-    b.append(s);
-
-  }
-
-  const t=document.createElement("span");
-
-  t.textContent=label;
-
-  b.append(t);
-
-  b.addEventListener("click",fn);
-
-  return b;
-
-}
-
-function renderChoices(id,items,key,withSwatch=false){
-
-  const root=document.getElementById(id);
-
-  root.replaceChildren();
-
-  items.forEach(item=>{
-
-    const label=Array.isArray(item)?item[0]:item;
-
-    const color=Array.isArray(item)?item[1]:null;
-
-    root.append(button(
-
-      label,
-
-      state[key]===label,
-
-      ()=>{
-
-        state[key]=label;
-
-        render();
-
-      },
-
-      withSwatch?color:null
-
-    ));
-
-  });
-
-}
 
 function getExtras(){
-
-  return [...document.querySelectorAll('input[type="checkbox"]:checked')]
-
-    .map(x=>x.value);
-
+  return [...document.querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value);
 }
 
 function getText(){
-
-  const extras=getEx
-Domain for sale
-console.info
-
-
-font-size:15px;box-sizing:border-box;";
-
-  const close=document.createElement("button");
-
-  close.type="button";
-
-  close.textContent="Закрыть";
-
-  close.style.cssText=
-
-    "width:100%;padding:13px;margin-top:12px;border:0;"+
-
-    "border-radius:10px;font-size:16px;";
-
-  close.addEventListener("click",()=>overlay.remove());
-
-  panel.append(title,note,area,close);
-
-  overlay.append(panel);
-
-  document.body.append(overlay);
-
-  area.focus();
-
-  area.select();
-
-}
-
-// Копирование заявки
-
-document.getElementById("copy").addEventListener("click",async()=>{
-
-  const feedback=document.getElementById("feedback");
-
-  const text=getText();
-
-  // Способ 1: стандартное копирование
-
-  try{
-
-    if(navigator.clipboard&&window.isSecureContext){
-
-      await navigator.clipboard.writeText(text);
-
-      feedback.textContent="✅ Заявка скопирована!";
-
-      return;
-
-    }
-
-  }catch(error){
-
-    console.log("Clipboard API:",error);
-
-  }
-
-  // Способ 2: VK Bridge
-
-  try{
-
-    const bridge=window.vkBridge;
-
-    if(bridge&&typeof bridge.send==="function"){
-
-      await bridge.send("VKWebAppCopyText",{text});
-
-      feedback.textContent="✅ Заявка скопирована!";
-
-      return;
-
-    }
-
-  }catch(error){
-
-    console.log("VK Bridge:",error);
-
-  }
-
-  // Способ 3: ручное копирование
-
-  showManualCopy(text);
-
-  feedback.textContent="Откройте заявку и скопируйте текст вручную.";
-
-});
-
-// Поделиться заявкой
-
-document.getElementById("share").addEventListener("click",async()=>{
-
-  const feedback=document.getElementById("feedback");
-
-  const text=getText();
-
-  // Системное меню iPhone и других поддерживаемых устройств
-
-  if(typeof navigator.share==="function"){
-
-    try{
-
-      await navigator.share({
-
-        title:"Заявка METALFORCE",
-
-        text:text
-
-      });
-
-      feedback.textContent="Меню отправки заявки открыто.";
-
-      return;
-
-    }catch(error){
-
-      if(error.name==="AbortError"){
-
-        feedback.textContent="Отправка отменена.";
-
-        return;
-
-      }
-
-      console.log("Share API:",error);
-
-    }
-
-  }
-
-  // Если системное меню недоступно
-
-  showManualCopy(
-
-    text,
-
-    "Поделиться заявкой METALFORCE"
-
-  );
-
-  feedback.textContent=
-
-    "Скопируйте заявку и отправьте её через удобный мессенджер.";
-
-});
-
-// Первый запуск
-
-render();
-
-</script>
-
-</body>
-
-</html> чертежо
-Domain Details Page
-sedo.com
-
-
-tras();
-
+  const extras = getExtras();
   return `Заявка METALFORCE DESIGNER
-
 Изделие: ${state.model}
-
 Каркас: ${state.frame}
-
 Дерево: ${state.wood}
-
 Материал обивки: ${state.fabric}
-
 Цвет подушек: ${state.cushion}
-
-Дополнительные опции: ${extras.join(", ")||"не выбраны"}
+Дополнительные опции: ${extras.join(", ") || "не выбраны"}
 
 Прошу связаться для уточнения возможности изготовления и стоимости.`;
-
 }
 
-function render(){
+function makeChoice(label, selected, onSelect, swatch){
+  const button = document.createElement("button");
+  button.className = "choice";
+  button.type = "button";
+  button.setAttribute("aria-pressed", String(selected));
 
-  renderChoices("models",data.models,"model");
+  if(label === "Скамейка"){
+    const image = document.createElement("img");
+    image.src = "https://metalforce-design.github.io/metalforce-designer/bench.jpg";
+    image.alt = "Скамейка METALFORCE";
+    image.loading = "lazy";
+    image.onerror = () => {
+      image.alt = "Фотография скамейки временно недоступна";
+      image.style.display = "none";
+    };
+    button.append(image);
+  }
 
-  renderChoices("frames",data.frames,"frame",true);
+  if(swatch){
+    const swatchElement = document.createElement("span");
+    swatchElement.className = "swatch";
+    swatchElement.style.background = swatch;
+    swatchElement.setAttribute("aria-hidden", "true");
+    button.append(swatchElement);
+  }
 
-  renderChoices("woods",data.woods,"wood",true);
+  const text = document.createElement("span");
+  text.textContent = label;
+  button.append(text);
+  button.addEventListener("click", onSelect);
+  return button;
+}
 
-  renderChoices("fabrics",data.fabrics,"fabric");
+function renderChoices(containerId, items, stateKey, withSwatch = false){
+  const container = document.getElementById(containerId);
+  container.replaceChildren();
 
-  renderChoices("cushions",data.cushions,"cushion",true);
-
-  const extras=getExtras();
-
-  const rows=[
-
-    ["Изделие",state.model],
-
-    ["Каркас",state.frame],
-
-    ["Дерево",state.wood],
-
-    ["Ткань",state.fabric],
-
-    ["Подушки",state.cushion],
-
-    ["Дополнения",extras.join(", ")||"Не выбраны"]
-
-  ];
-
-  const summary=document.getElementById("summary");
-
-  summary.replaceChildren();
-
-  rows.forEach(([label,value])=>{
-
-    const cell=document.createElement("div");
-
-    const small=document.createElement("small");
-
-    small.textContent=label;
-
-    cell.append(small,document.createTextNode(value));
-
-    summary.append(cell);
-
+  items.forEach(item => {
+    const label = Array.isArray(item) ? item[0] : item;
+    const color = Array.isArray(item) ? item[1] : null;
+    container.append(makeChoice(
+      label,
+      state[stateKey] === label,
+      () => {
+        state[stateKey] = label;
+        render();
+      },
+      withSwatch ? color : null
+    ));
   });
-
-  draw();
-
 }
 
-function colorFor(arr,name){
-
-  return arr.find(x=>Array.isArray(x)&&x[0]===name)?.[1]||"#343a40";
-
+function colorFor(items, name){
+  const found = items.find(item => Array.isArray(item) && item[0] === name);
+  return found ? found[1] : "#343a40";
 }
 
 function draw(){
+  const metal = colorFor(data.frames, state.frame);
+  const wood = colorFor(data.woods, state.wood);
+  const cushion = colorFor(data.cushions, state.cushion);
+  const group = document.getElementById("furniture");
+  let svg = "";
 
-  const metal=colorFor(data.frames,state.frame);
-
-  const wood=colorFor(data.woods,state.wood);
-
-  const cushion=colorFor(data.cushions,state.cushion);
-
-  const g=document.getElementById("furniture");
-
-  let svg="";
-
-  if(state.model==="Стол"){
-
-    svg=`
-
-    <g stroke="${metal}" stroke-width="12" stroke-linecap="round" fill="none">
-
-      <path d="M150 105 L370 105 L345 145 L175 145 Z"
-
-      fill="${wood}" stroke-width="5"/>
-
-      <path d="M180 145 L165 255 M340 145 L355 255"/>
-
-    </g>`;
-
+  if(state.model === "Стол"){
+    svg = `
+      <g stroke="${metal}" stroke-width="12" stroke-linecap="round" fill="none">
+        <path d="M125 95 L395 95 L370 140 L150 140 Z" fill="${wood}" stroke-width="5"/>
+        <path d="M165 140 L145 255 M355 140 L375 255"/>
+        <path d="M145 255 L375 255" stroke-width="8"/>
+      </g>`;
   }else{
+    const isSofa = state.model === "Диван";
+    const isChair = state.model === "Кресло";
+    const x = isSofa ? 105 : isChair ? 185 : 135;
+    const width = isSofa ? 310 : isChair ? 150 : 250;
+    const seatY = 150;
+    const backY = 82;
 
-    const wide=state.model==="Диван";
+    svg = `
+      <g stroke="${metal}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M${x+15} ${seatY+15} L${x+15} 245 M${x+width-15} ${seatY+15} L${x+width-15} 245"/>
+        <path d="M${x+10} ${seatY+15} L${x+10} ${backY} L${x+width-10} ${backY} L${x+width-10} ${seatY+15}"/>
+        <path d="M${x+10} ${seatY+25} L${x-10} ${seatY+25} L${x-10} 225 M${x+width-10} ${seatY+25} L${x+width+10} ${seatY+25} L${x+width+10} 225"/>
+      </g>
+      <rect x="${x+17}" y="${seatY}" width="${width-34}" height="43" rx="12" fill="${cushion}" stroke="#ffffff55" stroke-width="2"/>
+      <rect x="${x+18}" y="${backY}" width="${width-36}" height="48" rx="11" fill="${cushion}" stroke="#ffffff55" stroke-width="2"/>
+      <path d="M${x+20} 202 L${x+width-20} 202" stroke="${wood}" stroke-width="8" stroke-linecap="round"/>`;
 
-    const chair=state.model==="Кресло";
-
-    const x=wide?115:chair?185:135;
-
-    const w=wide?290:chair?150:250;
-
-    svg=`
-
-    <g stroke="${metal}" stroke-width="11"
-
-    stroke-linecap="round" stroke-linejoin="round" fill="none">
-
-    <path d="M${x+15} 145 L${x+15} 238 M${x+w-15} 145 L${x+w-15} 238"/>
-
-    <path d="M${x+10} 155 L${x+10} 90 L${x+w-10} 90 L${x+w-10} 155"/>
-
-    <path d="M${x+10} 165 L${x-10} 165 L${x-10} 220 M${x+w-10} 165 L${x+w+10} 165 L${x+w+10} 220"/>
-
-    </g>
-
-    <rect x="${x+17}" y="128" width="${w-34}" height="43"
-
-    rx="12" fill="${cushion}" stroke="#ffffff55" stroke-width="2"/>
-
-    <rect x="${x+18}" y="91" width="${w-36}" height="42"
-
-    rx="11" fill="${cushion}" stroke="#ffffff55" stroke-width="2"/>
-
-    <path d="M${x+20} 178 L${x+w-20} 178"
-
-    stroke="${wood}" stroke-width="8" stroke-linecap="round"/>`;
-
-    if(wide){
-
-      svg+=`
-
-      <path d="M${x+20} 86 L${x+w-20} 86"
-
-      stroke="${wood}" stroke-width="7"/>`;
-
+    if(isSofa){
+      svg += `<path d="M${x+20} 76 L${x+width-20} 76" stroke="${wood}" stroke-width="7"/>`;
     }
-
   }
 
-  g.innerHTML=svg;
-
+  group.innerHTML = svg;
 }
 
-// Обновление дополнительных опций
+function renderSummary(){
+  const extras = getExtras();
+  const rows = [
+    ["Изделие", state.model],
+    ["Каркас", state.frame],
+    ["Дерево", state.wood],
+    ["Ткань", state.fabric],
+    ["Подушки", state.cushion],
+    ["Дополнения", extras.join(", ") || "Не выбраны"]
+  ];
 
-document.querySelectorAll('input[type="checkbox"]').forEach(input=>{
+  const summary = document.getElementById("summary");
+  summary.replaceChildren();
 
-  input.addEventListener("change",()=>{
-
-    render();
-
+  rows.forEach(([label, value]) => {
+    const cell = document.createElement("div");
+    const small = document.createElement("small");
+    small.textContent = label;
+    cell.append(small, document.createTextNode(value));
+    summary.append(cell);
   });
+}
 
+function render(){
+  renderChoices("models", data.models, "model");
+  renderChoices("frames", data.frames, "frame", true);
+  renderChoices("woods", data.woods, "wood", true);
+  renderChoices("fabrics", data.fabrics, "fabric");
+  renderChoices("cushions", data.cushions, "cushion", true);
+  renderSummary();
+  draw();
+}
+
+function showManualCopy(text){
+  const oldOverlay = document.getElementById("copyFallback");
+  if(oldOverlay) oldOverlay.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "copyFallback";
+  overlay.style.cssText = "position:fixed;inset:0;background:#000c;z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;";
+
+  const panel = document.createElement("div");
+  panel.style.cssText = "width:100%;max-width:500px;background:#20252b;color:white;padding:18px;border:1px solid #59616a;border-radius:16px;";
+
+  const title = document.createElement("h3");
+  title.textContent = "Ваша заявка METALFORCE";
+
+  const note = document.createElement("p");
+  note.textContent = "Нажмите на поле с текстом, выделите заявку и выберите «Скопировать». Затем вставьте её в нужный чат.";
+
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.readOnly = true;
+  area.setAttribute("aria-label", "Текст заявки для ручного копирования");
+  area.style.cssText = "width:100%;height:230px;padding:12px;border-radius:10px;font:15px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-sizing:border-box;background:#f4f1eb;color:#171717;";
+
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "Закрыть";
+  close.style.cssText = "width:100%;padding:13px;margin-top:12px;border:0;border-radius:10px;font-size:16px;cursor:pointer;";
+  close.addEventListener("click", () => overlay.remove());
+
+  panel.append(title, note, area, close);
+  overlay.append(panel);
+  document.body.append(overlay);
+
+  area.focus();
+  area.select();
+  try{
+    area.setSelectionRange(0, area.value.length);
+  }catch(error){
+    console.info("Selection fallback:", error);
+  }
+}
+
+async function copyApplication(){
+  const feedback = document.getElementById("feedback");
+  const text = getText();
+
+  // Способ 1: стандартный буфер обмена в защищённом контексте.
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      feedback.textContent = "✅ Заявка скопирована! Теперь вставьте её в сообщение METALFORCE.";
+      return;
+    }
+  }catch(error){
+    console.info("Clipboard API:", error);
+  }
+
+  // Способ 2: копирование средствами VK Bridge.
+  try{
+    if(window.vkBridge && typeof window.vkBridge.send === "function"){
+      await window.vkBridge.send("VKWebAppCopyText", {text});
+      feedback.textContent = "✅ Заявка скопирована! Теперь вставьте её в сообщение METALFORCE.";
+      return;
+    }
+  }catch(error){
+    console.info("VK Bridge copy:", error);
+  }
+
+  // Способ 3: ручное выделение и копирование на iPhone или в браузере.
+  showManualCopy(text);
+  feedback.textContent = "Открылось окно с заявкой. Выделите текст и скопируйте его вручную.";
+}
+
+document.querySelectorAll('input[type="checkbox"]').forEach(input => {
+  input.addEventListener("change", render);
 });
 
-// Резервное ручное копирование
+document.getElementById("copy").addEventListener("click", copyApplication);
 
-function showManualCopy(text,titleText){
-
-  const oldWindow=document.getElementById("copyFallback");
-
-  if(oldWindow)oldWindow.remove();
-
-  const overlay=document.createElement("div");
-
-  overlay.id="copyFallback";
-
-  overlay.style.cssText=
-
-    "position:fixed;inset:0;background:#000c;z-index:999999;"+
-
-    "display:flex;align-items:center;justify-content:center;padding:16px;";
-
-  const panel=document.createElement("div");
-
-  panel.style.cssText=
-
-    "width:100%;max-width:500px;background:#20252b;color:white;"+
-
-    "padding:18px;border-radius:16px;";
-
-  const title=document.createElement("h3");
-
-  title.textContent=titleText||"Ваша заявка METALFORCE";
-
-  const note=document.createElement("p");
-
-  note.textContent=
-
-    "Нажмите на текст, выделите его и выберите «Скопировать». Затем вставьте заявку в нужный чат.";
-
-  const area=document.createElement("textarea");
-
-  area.value=text;
-
-  area.readOnly=true;
-
-  area.style.cssText=
-
-    "width:100%;height:230px;padding:12px;border-radius:10px;"+
-
-    "
-overlay.id — Overlay TikTok LIVE
-overlay.id
+// Первый запуск приложения.
+render();
+</script>
+</body>
+</html>
