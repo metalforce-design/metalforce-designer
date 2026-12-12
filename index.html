@@ -310,7 +310,7 @@ function showRequest(text){
   title.textContent = "Ваша заявка METALFORCE";
 
   const note = document.createElement("p");
-  note.textContent = "Нажмите «Скопировать заявку». Если копирование не сработает, нажмите на текст, выделите его и выберите «Скопировать». Затем откройте сообщения сообщества и вставьте заявку.";
+  note.textContent = "Нажмите «Скопировать заявку». Если копирование не сработает, нажмите на текст, выделите его и выберите «Скопировать». После копирования нажмите «Вернуться к сообщениям», чтобы закрыть конструктор и вернуться на предыдущий экран VK.";
   note.style.cssText = "font-size:14px;line-height:1.45;color:#d4d8dc;";
 
   const area = document.createElement("textarea");
@@ -339,16 +339,27 @@ function showRequest(text){
     }
     copy.textContent = copied ? "Заявка скопирована — откройте сообщения" : "Текст выделен — нажмите «Скопировать»";
     note.textContent = copied
-      ? "Готово! Теперь откройте сообщения METALFORCE и вставьте заявку."
+      ? "Готово! Нажмите «Вернуться к сообщениям», чтобы вернуться в VK и вставить заявку в чат."
       : "Автоматическое копирование недоступно на этом устройстве. Удерживайте выделенный текст и выберите «Скопировать».";
   });
 
-  const openChat = document.createElement("a");
-  openChat.href = "https://vk.ru/im?sel=-243929768";
-  openChat.target = "_blank";
-  openChat.rel = "noopener";
-  openChat.textContent = "Открыть сообщения METALFORCE";
-  openChat.style.cssText = "display:block;text-align:center;text-decoration:none;width:100%;padding:14px;margin-top:9px;border:1px solid #b68a5a;border-radius:10px;color:#f4f1eb;font-size:16px;font-weight:700;";
+  const openChat = document.createElement("button");
+  openChat.type = "button";
+  openChat.textContent = "Вернуться к сообщениям";
+  openChat.style.cssText = "display:block;width:100%;padding:14px;margin-top:9px;border:1px solid #b68a5a;border-radius:10px;background:#292f36;color:#f4f1eb;font-size:16px;font-weight:700;cursor:pointer;";
+  openChat.addEventListener("click", async () => {
+    const bridge = window.vkBridge;
+    if(bridge && typeof bridge.send === "function"){
+      try{
+        await bridge.send("VKWebAppClose", {status:"success"});
+      }catch(error){
+        console.warn("VK Mini App close was not completed:", error);
+        note.textContent = "Не удалось закрыть конструктор автоматически. Закройте его кнопкой назад в VK — заявка уже скопирована.";
+      }
+    }else{
+      note.textContent = "Кнопка закрытия доступна при открытии конструктора внутри VK. Сейчас закройте окно конструктора кнопкой назад — заявка уже скопирована.";
+    }
+  });
 
   const close = document.createElement("button");
   close.type = "button";
