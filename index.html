@@ -324,7 +324,7 @@ function showRequest(text){
   title.textContent = "Ваша заявка METALFORCE";
 
   const note = document.createElement("p");
-  note.textContent = "Нажмите «Скопировать заявку». Если копирование не сработает, нажмите на текст, выделите его и выберите «Скопировать». После копирования нажмите «Вернуться к сообщениям», чтобы закрыть конструктор и вернуться на предыдущий экран VK.";
+  note.textContent = "Нажмите «Скопировать заявку». Если копирование не сработает, нажмите на текст, выделите его и выберите «Скопировать». Затем нажмите крестик в верхней части VK, чтобы вернуться в сообщения сообщества, и вставьте заявку в чат.";
   note.style.cssText = "font-size:14px;line-height:1.45;color:#d4d8dc;";
 
   const area = document.createElement("textarea");
@@ -351,32 +351,10 @@ function showRequest(text){
       try{ area.setSelectionRange(0, area.value.length); }catch(error){}
       try{ copied = document.execCommand("copy"); }catch(error){}
     }
-    copy.textContent = copied ? "Заявка скопирована — откройте сообщения" : "Текст выделен — нажмите «Скопировать»";
+    copy.textContent = copied ? "Заявка скопирована!" : "Текст выделен — нажмите «Скопировать»";
     note.textContent = copied
-      ? "Готово! Нажмите «Вернуться к сообщениям», чтобы вернуться в VK и вставить заявку в чат."
-      : "Автоматическое копирование недоступно на этом устройстве. Удерживайте выделенный текст и выберите «Скопировать».";
-  });
-
-  const openChat = document.createElement("button");
-  openChat.type = "button";
-  openChat.textContent = "Вернуться к сообщениям";
-  openChat.style.cssText = "display:block;width:100%;padding:14px;margin-top:9px;border:1px solid #b68a5a;border-radius:10px;background:#292f36;color:#f4f1eb;font-size:16px;font-weight:700;cursor:pointer;";
-  openChat.addEventListener("click", async () => {
-    const bridge = window.vkBridge;
-    if(bridge && typeof bridge.send === "function"){
-      openChat.disabled = true;
-      openChat.textContent = "Возвращаемся в VK…";
-      try{
-        await bridge.send("VKWebAppClose", {status:"success"});
-      }catch(error){
-        console.warn("VK Mini App close was not completed:", error);
-        openChat.disabled = false;
-        openChat.textContent = "Повторить возврат в сообщения";
-        note.textContent = "VK не подтвердил закрытие. Заявка сохранена в окне — попробуйте закрыть конструктор кнопкой назад в VK.";
-      }
-    }else{
-      note.textContent = "Связь с VK не загрузилась. Закройте конструктор кнопкой назад в VK — заявка уже скопирована.";
-    }
+      ? "Готово! Нажмите крестик в верхней части VK, вернитесь в сообщения сообщества и вставьте заявку в чат."
+      : "Автоматическое копирование недоступно на этом устройстве. Удерживайте выделенный текст и выберите «Скопировать». Затем нажмите крестик сверху, чтобы вернуться в сообщения.";
   });
 
   const close = document.createElement("button");
@@ -385,7 +363,7 @@ function showRequest(text){
   close.style.cssText = "width:100%;padding:12px;margin-top:9px;border:0;border-radius:10px;background:#3a424b;color:white;font-size:15px;cursor:pointer;";
   close.addEventListener("click", () => overlay.remove());
 
-  panel.append(title, note, area, copy, openChat, close);
+  panel.append(title, note, area, copy, close);
   overlay.append(panel);
   document.body.append(overlay);
   area.focus();
