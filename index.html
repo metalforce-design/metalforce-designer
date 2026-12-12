@@ -104,8 +104,8 @@ button.primary{width:100%;border:0;border-radius:12px;padding:15px;background:va
   <section class="panel">
     <h2>Ваша комплектация</h2>
     <div class="summary" id="summary"></div>
-    <button class="primary" id="copy" type="button">Скопировать заявку</button>
-    <p class="note" id="feedback" aria-live="polite">После копирования можно вставить заявку в сообщение сообщества METALFORCE. Отправка пока не подключена к серверу.</p>
+    <button class="primary" id="copy" type="button">Открыть сообщения METALFORCE</button>
+    <p class="note" id="feedback" aria-live="polite">Нажмите кнопку: заявка будет скопирована, затем откроются сообщения сообщества METALFORCE. В чате останется вставить и отправить текст.</p>
   </section>
 
   <p class="note">Важно: цвета, ткани и породы дерева здесь демонстрационные. Перед продажей необходимо подтвердить реальные образцы и пригодность материалов для улицы у поставщиков.</p>
@@ -331,13 +331,21 @@ function showManualCopy(text){
   area.setAttribute("aria-label", "Текст заявки для ручного копирования");
   area.style.cssText = "width:100%;height:230px;padding:12px;border-radius:10px;font:15px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;box-sizing:border-box;background:#f4f1eb;color:#171717;";
 
+  const openChat = document.createElement("button");
+  openChat.type = "button";
+  openChat.textContent = "Открыть сообщения METALFORCE";
+  openChat.style.cssText = "width:100%;padding:13px;margin-top:12px;border:0;border-radius:10px;background:#b68a5a;color:#171717;font-size:16px;font-weight:800;cursor:pointer;";
+  openChat.addEventListener("click", () => {
+    window.location.href = "https://vk.ru/im?sel=-243929768";
+  });
+
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "Закрыть";
-  close.style.cssText = "width:100%;padding:13px;margin-top:12px;border:0;border-radius:10px;font-size:16px;cursor:pointer;";
+  close.style.cssText = "width:100%;padding:13px;margin-top:8px;border:0;border-radius:10px;font-size:16px;cursor:pointer;";
   close.addEventListener("click", () => overlay.remove());
 
-  panel.append(title, note, area, close);
+  panel.append(title, note, area, openChat, close);
   overlay.append(panel);
   document.body.append(overlay);
 
@@ -353,32 +361,39 @@ function showManualCopy(text){
 async function copyApplication(){
   const feedback = document.getElementById("feedback");
   const text = getText();
+  let copied = false;
 
-  // Способ 1: стандартный буфер обмена в защищённом контексте.
-  try{
-    if(navigator.clipboard && window.isSecureContext){
-      await navigator.clipboard.writeText(text);
-      feedback.textContent = "✅ Заявка скопирована! Теперь вставьте её в сообщение METALFORCE.";
-      return;
-    }
-  }catch(error){
-    console.info("Clipboard API:", error);
-  }
-
-  // Способ 2: копирование средствами VK Bridge.
+  // Сначала пробуем скопировать заявку средствами VK.
   try{
     if(window.vkBridge && typeof window.vkBridge.send === "function"){
       await window.vkBridge.send("VKWebAppCopyText", {text});
-      feedback.textContent = "✅ Заявка скопирована! Теперь вставьте её в сообщение METALFORCE.";
-      return;
+      copied = true;
     }
   }catch(error){
     console.info("VK Bridge copy:", error);
   }
 
-  // Способ 3: ручное выделение и копирование на iPhone или в браузере.
+  // Если приложение открыто не внутри VK, используем буфер обмена браузера.
+  if(!copied){
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    }catch(error){
+      console.info("Clipboard API:", error);
+    }
+  }
+
+  if(copied){
+    feedback.textContent = "Заявка скопирована. Открываю сообщения METALFORCE — вставьте текст в чат и нажмите «Отправить».";
+    window.location.href = "https://vk.ru/im?sel=-243929768";
+    return;
+  }
+
+  // Если автоматическое копирование недоступно, показываем текст для ручного копирования.
   showManualCopy(text);
-  feedback.textContent = "Открылось окно с заявкой. Выделите текст и скопируйте его вручную.";
+  feedback.textContent = "Скопируйте текст в открывшемся окне, затем нажмите «Открыть сообщения METALFORCE».";
 }
 
 document.querySelectorAll('input[type="checkbox"]').forEach(input => {
